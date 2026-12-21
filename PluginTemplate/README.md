@@ -1,0 +1,3 @@
+# PluginTemplate
+
+Paper plugin template

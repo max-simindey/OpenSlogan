@@ -1,0 +1,9 @@
+allow_helmet: true
+allow_chestplate: false
+allow_leggings: false
+allow_boots: false
+
+helmet_commands: [ "head", "helmet" ]
+chestplate_commands: []
+leggings_commands: []
+boots_commands: []

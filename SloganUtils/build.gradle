@@ -1,0 +1,55 @@
+import static fr.il_totore.manadrop.MinecraftDependencyHelper.spigotApi
+import static fr.il_totore.manadrop.MinecraftRepositoryHelper.spigotSnapshot
+import static fr.il_totore.manadrop.MinecraftRepositoryHelper.sonatype
+
+plugins {
+    id 'java'
+    id 'fr.il_totore.manadrop' version '0.4.3'
+    id 'com.github.johnrengelman.shadow' version '7.1.2'
+}
+
+group = 'ru.sloganmc.sloganutils'
+version = '0.1.0'
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    spigotSnapshot()
+    sonatype()
+}
+
+dependencies {
+    compileOnly spigotApi("${minecraftVersion}")
+}
+
+spigot {
+    desc {
+        main "${group}.Main"
+        apiVersion "${minecraftVersion}"
+        named "${rootProject.name}"
+    }
+}
+
+processResources.finalizedBy(spigotPlugin)
+
+shadowJar {
+    archiveFileName = "${rootProject.name}-${version}.jar"
+}
+
+build {
+    dependsOn(shadowJar)
+}
+
+def targetJavaVersion = 17
+
+java {
+    def javaVersion = JavaVersion.toVersion(targetJavaVersion)
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+    toolchain.languageVersion = JavaLanguageVersion.of(targetJavaVersion)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(targetJavaVersion)
+}

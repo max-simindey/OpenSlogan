@@ -1,0 +1,42 @@
+on: [push, workflow_dispatch]
+
+name: "Build plugin workflow"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.12.1
+        uses: actions/gradle/setup-gradle@v6
+        with:
+          gradle-version: '8.12.1'
+
+      - name: Get short commit id
+        id: vars
+        run: echo "commit_id=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: Build with Gradle Wrapper
+        run: chmod +x ./gradlew; ./gradlew build
+      
+      - name: Publish with Gradle Wrapper
+        env:
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
+          PROJECT_VERSION: git-${{ env.commit_id }}
+        run: chmod +x ./gradlew; ./gradlew publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: build
+          path: build/libs/*
+
+permissions:
+  packages: write

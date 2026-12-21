@@ -1,0 +1,3 @@
+# WorldManager
+
+World management plugin
